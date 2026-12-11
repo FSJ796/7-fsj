@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}智慧停车管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% csrf_token %}
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">
+            <span class="brand-mark">P</span> 智慧停车管理系统
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/dashboard/' or request.path == '/' %}active{% endif %}"
+                       href="{% url 'dashboard' %}">数据看板</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/parking/entry/' %}active{% endif %}"
+                       href="{% url 'entry_page' %}">车辆进场</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/parking/exit/' %}active{% endif %}"
+                       href="{% url 'exit_page' %}">车辆出场</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/records/' %}active{% endif %}"
+                       href="{% url 'record_list' %}">停车记录</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% if request.path == '/vehicles/' or request.path == '/cards/' %}active{% endif %}"
+                       href="#" role="button" data-bs-toggle="dropdown">车辆与月卡</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'vehicle_list' %}">车辆档案</a></li>
+                        <li><a class="dropdown-item" href="{% url 'card_list' %}">月卡管理</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/anomalies/' %}active{% endif %}"
+                       href="{% url 'anomaly_list' %}">异常台账</a>
+                </li>
+                {% if is_admin_user %}
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/config/' %}active{% endif %}"
+                       href="{% url 'config_page' %}">系统配置</a>
+                </li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        {{ user.username }}{% if is_admin_user %}（管理员）{% else %}（收费员）{% endif %}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-item-text text-muted small">当前车场：{{ parking_lot.name|default:'未配置' }}</span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'logout' %}">退出登录</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container-fluid px-4 py-4">
+    {% block page_header %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-1 page-title">{% block page_title %}智慧停车管理系统{% endblock %}</h4>
+            <div class="text-muted small">{% block page_desc %}{% endblock %}</div>
+        </div>
+        <div>{% block page_actions %}{% endblock %}</div>
+    </div>
+    {% endblock %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="text-center text-muted small py-3">
+    智慧停车管理系统 · 校园/园区停车场 Web 管理平台
+</footer>
+
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

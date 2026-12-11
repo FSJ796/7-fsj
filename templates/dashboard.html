@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}数据看板 · 智慧停车管理系统{% endblock %}
+{% block page_title %}数据看板{% endblock %}
+{% block page_desc %}数据实时来自数据库聚合查询，<span id="updatedAt">加载中...</span>{% endblock %}
+{% block page_actions %}
+<button class="btn btn-outline-primary btn-sm" id="refreshBtn">刷新数据</button>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-1" id="metricRow">
+    <div class="col-6 col-md-3">
+        <div class="card metric-card h-100"><div class="card-body">
+            <div class="metric-label">今日入场</div>
+            <div class="metric-value" data-metric="today_entry">-</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card metric-card success h-100"><div class="card-body">
+            <div class="metric-label">今日出场</div>
+            <div class="metric-value" data-metric="today_exit">-</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card metric-card h-100"><div class="card-body">
+            <div class="metric-label">在场车辆 / 总车位</div>
+            <div class="metric-value"><span data-metric="in_count">-</span> / <span data-metric="total_spaces">-</span></div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card metric-card warning h-100"><div class="card-body">
+            <div class="metric-label">车位占用率</div>
+            <div class="metric-value"><span data-metric="occupancy_rate">-</span>%</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="card metric-card success h-100"><div class="card-body">
+            <div class="metric-label">今日收入（元）</div>
+            <div class="metric-value" data-metric="today_revenue">-</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="card metric-card danger h-100"><div class="card-body">
+            <div class="metric-label">待处理异常</div>
+            <div class="metric-value" data-metric="pending_anomaly">-</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="card metric-card h-100"><div class="card-body">
+            <div class="metric-label">有效月卡车辆</div>
+            <div class="metric-value" data-metric="monthly_count">-</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-12 col-xl-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>近 7 日收入趋势</span>
+                <span class="text-muted small">单位：元</span>
+            </div>
+            <div class="card-body"><div id="incomeChart" class="chart-box"></div></div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-5">
+        <div class="card h-100">
+            <div class="card-header">车型分布（近 30 日）</div>
+            <div class="card-body"><div id="carTypeChart" class="chart-box"></div></div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">24 小时进场分布（近 7 日）</div>
+            <div class="card-body"><div id="hourChart" class="chart-box"></div></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/echarts/echarts.min.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

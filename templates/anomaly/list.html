@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}异常台账 · 智慧停车管理系统{% endblock %}
+{% block page_title %}异常台账{% endblock %}
+{% block page_desc %}记录无入场记录、重复入场、超时未出场、识别低置信、车位已满等异常，可标记处理{% endblock %}
+{% block page_actions %}
+<span class="badge text-bg-danger">待处理 {{ pending_count }} 条</span>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <form class="row g-2 align-items-center" method="get" action="{% url 'anomaly_list' %}">
+            <div class="col-auto">
+                <select class="form-select form-select-sm" name="type" style="width: 160px;">
+                    <option value="">全部类型</option>
+                    {% for value, label in type_choices %}
+                    <option value="{{ value }}" {% if current_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <select class="form-select form-select-sm" name="status" style="width: 140px;">
+                    <option value="">全部状态</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-sm btn-primary" type="submit">筛选</button>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'anomaly_list' %}">重置</a>
+            </div>
+            <div class="col-auto text-muted small">共 {{ total_count }} 条</div>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th style="width:70px;">编号</th>
+                    <th>车牌号</th>
+                    <th>异常类型</th>
+                    <th>说明</th>
+                    <th>发生时间</th>
+                    <th>处理状态</th>
+                    <th>处理人 / 时间</th>
+                    <th style="width:110px;">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for anomaly in page_obj %}
+                <tr data-row="{{ anomaly.id }}">
+                    <td>{{ anomaly.id }}</td>
+                    <td class="fw-semibold">{{ anomaly.plate_no|default:"-" }}</td>
+                    <td><span class="badge text-bg-warning">{{ anomaly.anomaly_type }}</span></td>
+                    <td class="small text-muted">{{ anomaly.description }}</td>
+                    <td>{{ anomaly.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        {% if anomaly.status == '已处理' %}
+                        <span class="badge text-bg-success">已处理</span>
+                        {% else %}<span class="badge text-bg-danger">待处理</span>{% endif %}
+                    </td>
+                    <td class="small">
+                        {% if anomaly.handler %}
+                            {{ anomaly.handler.username }}<br>{{ anomaly.handled_at|date:"Y-m-d H:i" }}
+                        {% else %}-{% endif %}
+                    </td>
+                    <td>
+                        {% if anomaly.status == '待处理' %}
+                        <button class="btn btn-sm btn-outline-success" data-handle="{{ anomaly.id }}">标记处理</button>
+                        {% else %}<span class="text-muted small">已闭环</span>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8"><div class="empty-tip">暂无异常记录</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
+            <div class="text-muted small">
+                第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页，共 {{ total_count }} 条
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">上一页</a></li>
+                    {% else %}<li class="page-item disabled"><span class="page-link">上一页</span></li>{% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if num == page_obj.number %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                        <li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page_obj.next_page_number }}">下一页</a></li>
+                    {% else %}<li class="page-item disabled"><span class="page-link">下一页</span></li>{% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('click', async function (event) {
+        const button = event.target.closest('[data-handle]');
+        if (!button) { return; }
+        setLoading(button, true, '处理中');
+        const result = await api('/api/anomalies/handle/', { data: { id: button.dataset.handle } });
+        setLoading(button, false);
+        if (!result.status) {
+            toast(result.error || '操作失败', 'danger');
+            return;
+        }
+        toast(result.message || '已标记处理');
+        const row = document.querySelector('tr[data-row="' + button.dataset.handle + '"]');
+        if (row) {
+            row.children[5].innerHTML = '<span class="badge text-bg-success">已处理</span>';
+            row.children[6].innerHTML = escapeHtml(result.data.handler || '') + '<br>' + escapeHtml(result.data.handled_at || '');
+            row.children[7].innerHTML = '<span class="text-muted small">已闭环</span>';
+        }
+    });
+</script>
+{% endblock %}

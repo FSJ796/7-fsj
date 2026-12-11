@@ -1,0 +1,76 @@
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+        <tr>
+            <th style="width:70px;">编号</th>
+            <th>车牌号</th>
+            <th>车主</th>
+            <th>手机号</th>
+            <th>生效日期</th>
+            <th>到期日期</th>
+            <th>金额(元)</th>
+            <th>状态</th>
+            <th>卡片状态</th>
+            <th style="width:150px;">操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for card in page_obj %}
+        <tr>
+            <td>{{ card.id }}</td>
+            <td class="fw-semibold">{{ card.vehicle.plate_no }}</td>
+            <td>{{ card.vehicle.owner }}</td>
+            <td>{{ card.vehicle.phone }}</td>
+            <td>{{ card.start_date|date:"Y-m-d" }}</td>
+            <td>{{ card.end_date|date:"Y-m-d" }}</td>
+            <td>{{ card.amount }}</td>
+            <td>{{ card.status }}</td>
+            <td>
+                {% if card.is_expired %}
+                <span class="badge text-bg-secondary">已过期</span>
+                {% elif card.is_valid %}
+                <span class="badge text-bg-success">生效中</span>
+                {% else %}
+                <span class="badge text-bg-warning">未生效/已停用</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if is_admin_user %}
+                <button class="btn btn-sm btn-outline-primary" data-edit="{{ card.id }}">编辑</button>
+                <button class="btn btn-sm btn-outline-danger" data-delete="{{ card.id }}"
+                        data-plate="{{ card.vehicle.plate_no }}">删除</button>
+                {% else %}<span class="text-muted small">只读</span>{% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10"><div class="empty-tip">暂无月卡记录</div></td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
+    <div class="text-muted small">
+        第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页，共 {{ page_obj.paginator.count }} 条
+    </div>
+    <nav>
+        <ul class="pagination pagination-sm mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?keyword={{ keyword|urlencode }}&status={{ status|urlencode }}&page={{ page_obj.previous_page_number }}">上一页</a></li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">上一页</span></li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                <li class="page-item"><a class="page-link" href="?keyword={{ keyword|urlencode }}&status={{ status|urlencode }}&page={{ num }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?keyword={{ keyword|urlencode }}&status={{ status|urlencode }}&page={{ page_obj.next_page_number }}">下一页</a></li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">下一页</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>

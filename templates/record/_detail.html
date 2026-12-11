@@ -1,0 +1,43 @@
+<div class="row g-3">
+    <div class="col-md-6">
+        <table class="table table-sm mb-0">
+            <tr><th class="text-muted fw-normal" style="width:110px;">车牌号</th><td class="fw-semibold">{{ record.plate_no }}</td></tr>
+            <tr><th class="text-muted fw-normal">车主</th><td>{{ record.vehicle.owner|default:"未建档" }}</td></tr>
+            <tr><th class="text-muted fw-normal">入场时间</th><td>{{ record.entry_time|date:"Y-m-d H:i:s" }}</td></tr>
+            <tr><th class="text-muted fw-normal">出场时间</th><td>{% if record.exit_time %}{{ record.exit_time|date:"Y-m-d H:i:s" }}{% else %}未出场{% endif %}</td></tr>
+            <tr><th class="text-muted fw-normal">停车时长</th><td>{{ record.duration_minutes }} 分钟</td></tr>
+            <tr><th class="text-muted fw-normal">应收金额</th><td class="fw-bold text-danger">¥ {{ record.amount }}</td></tr>
+            <tr><th class="text-muted fw-normal">状态</th>
+                <td><span class="badge status-badge status-{{ record.status }}">{{ record.get_status_display }}</span></td></tr>
+            <tr><th class="text-muted fw-normal">来源</th><td>{{ record.source }}</td></tr>
+            <tr><th class="text-muted fw-normal">操作员</th><td>{{ record.operator.username|default:"-" }}</td></tr>
+            <tr><th class="text-muted fw-normal">识别置信度</th>
+                <td>入场 {{ record.entry_confidence|floatformat:2 }} / 出场 {{ record.exit_confidence|floatformat:2 }}</td></tr>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <div class="text-muted small mb-1">入场抓拍图</div>
+        {% if record.entry_image %}
+        <img src="{{ record.entry_image.url }}" class="detail-photo mb-3" alt="入场抓拍">
+        {% else %}<div class="text-muted small mb-3">无</div>{% endif %}
+        <div class="text-muted small mb-1">出场抓拍图</div>
+        {% if record.exit_image %}
+        <img src="{{ record.exit_image.url }}" class="detail-photo mb-3" alt="出场抓拍">
+        {% else %}<div class="text-muted small mb-3">无</div>{% endif %}
+    </div>
+    <div class="col-12">
+        <div class="text-muted small mb-1">计费明细</div>
+        <div class="alert alert-light border small mb-3">{{ record.billing_detail|default:"暂无" }}</div>
+        <div class="text-muted small mb-1">关联异常</div>
+        {% if anomalies %}
+        <ul class="list-group list-group-flush">
+            {% for item in anomalies %}
+            <li class="list-group-item px-0 d-flex justify-content-between">
+                <span>{{ item.anomaly_type }}：{{ item.description }}</span>
+                <span class="text-muted small">{{ item.status }}{% if item.handled_at %}（{{ item.handled_at|date:"m-d H:i" }}）{% endif %}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}<div class="text-muted small">无异常记录</div>{% endif %}
+    </div>
+</div>

@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录 · 智慧停车管理系统</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="login-body">
+{% csrf_token %}
+<div class="login-card shadow-lg">
+    <div class="login-brand">
+        <span class="brand-mark">P</span>
+        <div>
+            <h4 class="mb-0">智慧停车管理系统</h4>
+            <div class="small opacity-75">校园 / 园区停车场管理平台</div>
+        </div>
+    </div>
+    <form id="loginForm" class="mt-4" novalidate>
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+            <label class="form-label">用户名</label>
+            <input type="text" name="username" class="form-control" placeholder="请输入用户名" autocomplete="username">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">密码</label>
+            <input type="password" name="password" class="form-control" placeholder="请输入密码" autocomplete="current-password">
+        </div>
+        <div class="mb-4">
+            <label class="form-label">验证码</label>
+            <div class="d-flex gap-2">
+                <input type="text" name="captcha" class="form-control" placeholder="输入右侧验证码" maxlength="4">
+                <img id="captchaImg" src="{% url 'captcha' %}" alt="验证码" title="点击刷新"
+                     class="captcha-img rounded border">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2" id="loginBtn">登 录</button>
+        <div class="text-center text-muted small mt-3">验证码不区分大小写，点击图片可刷新</div>
+    </form>
+</div>
+
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+<script>
+    const captchaImg = document.getElementById('captchaImg');
+    function refreshCaptcha() {
+        captchaImg.src = "{% url 'captcha' %}?t=" + Date.now();
+    }
+    captchaImg.addEventListener('click', refreshCaptcha);
+
+    document.getElementById('loginForm').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        clearFieldErrors(form);
+        const button = document.getElementById('loginBtn');
+        button.disabled = true;
+        button.textContent = '登录中...';
+        const result = await api(form.action || '/login/', { formData: new FormData(form) });
+        button.disabled = false;
+        button.textContent = '登 录';
+        if (result.status) {
+            toast('登录成功，正在进入系统');
+            setTimeout(function () { location.href = result.data.redirect || '/dashboard/'; }, 400);
+        } else {
+            showFieldErrors(form, result.errors);
+            toast(result.error || '登录失败', 'danger');
+            refreshCaptcha();
+            form.captcha.value = '';
+        }
+    });
+</script>
+</body>
+</html>

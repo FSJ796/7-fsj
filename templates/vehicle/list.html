@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}车辆档案 · 智慧停车管理系统{% endblock %}
+{% block page_title %}车辆档案管理{% endblock %}
+{% block page_desc %}维护车辆基础信息与照片，支持车牌/车主/手机号关键字搜索{% endblock %}
+{% block page_actions %}
+{% if is_admin_user %}
+<button class="btn btn-primary btn-sm" id="addVehicleBtn">+ 新增车辆</button>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <form class="row g-2 align-items-center" id="searchForm">
+            <div class="col-auto">
+                <input type="text" class="form-control form-control-sm" name="keyword"
+                       placeholder="车牌 / 车主 / 手机号" value="{{ keyword }}" style="width: 240px;">
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-sm btn-primary" type="submit">搜索</button>
+                <button class="btn btn-sm btn-outline-secondary" type="reset" id="resetSearchBtn">重置</button>
+            </div>
+            <div class="col-auto text-muted small">共 {{ page_obj.paginator.count }} 辆车</div>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        <div id="vehicleTableWrap">
+            {% include 'vehicle/_table.html' %}
+        </div>
+    </div>
+</div>
+
+{% if is_admin_user %}
+<div class="modal fade" id="vehicleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="vehicleModalTitle">新增车辆</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="vehicleForm" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" name="id" value="">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">车牌号 <span class="text-danger">*</span></label>
+                            <input type="text" name="plate_no" class="form-control" placeholder="如 京A12345" maxlength="8">
+                            <div class="form-text" id="plateTip">支持蓝牌、新能源等中国车牌格式</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">车主姓名 <span class="text-danger">*</span></label>
+                            <input type="text" name="owner" class="form-control" placeholder="请输入车主姓名">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">手机号 <span class="text-danger">*</span></label>
+                            <input type="text" name="phone" class="form-control" placeholder="11 位手机号" maxlength="11">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">车型</label>
+                            <select name="car_type" class="form-select">
+                                {% for value, label in car_types %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">状态</label>
+                            <select name="status" class="form-select">
+                                <option value="正常">正常</option>
+                                <option value="禁用">禁用</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">车辆照片</label>
+                            <input type="file" name="photo" class="form-control" accept="image/*" id="vehiclePhotoInput">
+                            <div class="form-text">支持 jpg / png，可选</div>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <img id="photoPreview" src="" alt="照片预览" class="photo-thumb d-none" style="width:120px;height:90px;">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary" id="vehicleSubmitBtn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if is_admin_user %}
+<script src="{% static 'js/vehicle.js' %}"></script>
+{% endif %}
+{% endblock %}

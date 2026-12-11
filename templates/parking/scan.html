@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ page_title }} · 智慧停车管理系统{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block page_desc %}
+    {% if mode == 'entry' %}抓拍车头照片自动识别车牌，无在场记录即生成进场记录{% else %}出场自动配对入场记录并按规则计费结算{% endif %}
+    · 识别置信度阈值 {{ threshold }}
+{% endblock %}
+{% block page_actions %}
+<span class="badge text-bg-light border" id="lotBadge">
+    {% if lot %}车位：{{ lot.occupied_count }} / {{ lot.total_spaces }}{% else %}未配置车场{% endif %}
+</span>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-12 col-xl-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>摄像头抓拍</span>
+                <span class="text-muted small">需通过 http://127.0.0.1 访问以启用摄像头</span>
+            </div>
+            <div class="card-body">
+                <div class="camera-box mb-3">
+                    <video id="camera" autoplay playsinline class="d-none"></video>
+                    <img id="snapshot" class="snapshot d-none" alt="抓拍图">
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                        <div class="fs-1 mb-2">📷</div>
+                        <div>点击“开启摄像头”调用本机摄像头</div>
+                        <div class="small mt-1">也可以选择本地图片进行识别</div>
+                    </div>
+                </div>
+                <canvas id="captureCanvas" class="d-none"></canvas>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-primary" id="startCameraBtn">开启摄像头</button>
+                    <button class="btn btn-primary" id="captureBtn" disabled>抓拍并识别</button>
+                    <button class="btn btn-outline-secondary" id="stopCameraBtn" disabled>关闭摄像头</button>
+                    <label class="btn btn-outline-secondary mb-0">
+                        上传图片识别
+                        <input type="file" id="uploadInput" accept="image/*" hidden>
+                    </label>
+                    <button class="btn btn-outline-dark ms-auto" id="manualToggleBtn">人工录入</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="card mb-3" id="resultCard">
+            <div class="card-header">识别与业务结果</div>
+            <div class="card-body" id="resultPanel">
+                <div class="empty-tip">等待抓拍识别...</div>
+            </div>
+        </div>
+
+        <div class="card d-none" id="manualCard">
+            <div class="card-header" id="manualCardTitle">人工录入车牌</div>
+            <div class="card-body">
+                <form id="manualForm" novalidate>
+                    <input type="hidden" name="temp_image" value="">
+                    <div class="mb-3">
+                        <label class="form-label">车牌号 <span class="text-danger">*</span></label>
+                        <input type="text" name="plate" class="form-control text-uppercase" placeholder="如 京A12345" maxlength="8">
+                    </div>
+                    <div class="mb-3 d-none" id="entryTimeGroup">
+                        <label class="form-label">入场时间（补录）</label>
+                        <input type="datetime-local" name="entry_time" class="form-control">
+                        <div class="form-text">出场未找到入场记录时，补录入场时间后自动结算</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" id="manualSubmitBtn">提交</button>
+                        <button type="button" class="btn btn-light" id="manualCancelBtn">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.SCAN_CONFIG = {
+        mode: "{{ mode }}",
+        threshold: {{ threshold }}
+    };
+</script>
+<script src="{% static 'js/scan.js' %}"></script>
+{% endblock %}

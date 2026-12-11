@@ -1,0 +1,79 @@
+<div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+        <thead>
+        <tr>
+            <th style="width:70px;">编号</th>
+            <th>车牌号</th>
+            <th>车主</th>
+            <th>手机号</th>
+            <th>车型</th>
+            <th>月卡状态</th>
+            <th>车辆照片</th>
+            <th>状态</th>
+            <th style="width:150px;">操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for vehicle in page_obj %}
+        <tr>
+            <td>{{ vehicle.id }}</td>
+            <td class="fw-semibold">{{ vehicle.plate_no }}</td>
+            <td>{{ vehicle.owner }}</td>
+            <td>{{ vehicle.phone }}</td>
+            <td>{{ vehicle.car_type }}</td>
+            <td>
+                {% with card=vehicle.valid_card %}
+                    {% if card %}<span class="badge text-bg-success">月卡至 {{ card.end_date|date:"Y-m-d" }}</span>
+                    {% else %}<span class="badge text-bg-light text-secondary">无有效月卡</span>{% endif %}
+                {% endwith %}
+            </td>
+            <td>
+                {% if vehicle.photo %}
+                <img src="{{ vehicle.photo.url }}" alt="{{ vehicle.plate_no }}" class="photo-thumb">
+                {% else %}<span class="text-muted small">未上传</span>{% endif %}
+            </td>
+            <td>
+                {% if vehicle.status == '正常' %}
+                <span class="badge text-bg-success">正常</span>
+                {% else %}<span class="badge text-bg-secondary">禁用</span>{% endif %}
+            </td>
+            <td>
+                {% if is_admin_user %}
+                <button class="btn btn-sm btn-outline-primary" data-edit="{{ vehicle.id }}">编辑</button>
+                <button class="btn btn-sm btn-outline-danger" data-delete="{{ vehicle.id }}"
+                        data-plate="{{ vehicle.plate_no }}">删除</button>
+                {% else %}<span class="text-muted small">只读</span>{% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9"><div class="empty-tip">暂无匹配的车辆档案</div></td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
+    <div class="text-muted small">
+        第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页，共 {{ page_obj.paginator.count }} 条
+    </div>
+    <nav>
+        <ul class="pagination pagination-sm mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?keyword={{ keyword|urlencode }}&page={{ page_obj.previous_page_number }}">上一页</a></li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">上一页</span></li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                <li class="page-item"><a class="page-link" href="?keyword={{ keyword|urlencode }}&page={{ num }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?keyword={{ keyword|urlencode }}&page={{ page_obj.next_page_number }}">下一页</a></li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">下一页</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
